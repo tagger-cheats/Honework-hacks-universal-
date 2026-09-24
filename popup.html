@@ -1,188 +1,185 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-
-    <meta charset="UTF-8">
-
-    <title>Sparx AI</title>
-
-    <link rel="stylesheet" href="popup.css">
-
+  <meta charset="UTF-8">
+  <title>Sparxer</title>
+  <link rel="stylesheet" href="src/popup/popup.css">
 </head>
 
 <body>
+  <div id="app">
 
-    <div class="header">
-
-        <div>
-
-            <div class="logo">
-                SPARX<span>_AI</span>
-            </div>
-
-            <div class="subtitle">
-                MATHS INTELLIGENCE SYSTEM
-            </div>
-
-        </div>
-
-        <div class="status">
-
-            <span id="dot"></span>
-
-            <span id="statusText">
-                OFFLINE
-            </span>
-
-        </div>
-
-    </div>
-
-
-    <div class="line"></div>
-
-
-    <!-- API KEY -->
-
-    <div class="panel">
-
-        <div class="label">
-            GEMINI API KEY
-        </div>
-
-        <input
-            id="apiKey"
-            type="password"
-            placeholder="Paste Gemini API key"
-        >
-
-        <button id="saveKey">
-            [ SAVE KEY ]
+    <header class="hdr">
+      <div class="hdr-id">
+        <img class="hdr-logo" src="icons/icon32.png" alt="">
+        <span class="hdr-name">Sparxer</span>
+      </div>
+      <div class="hdr-actions">
+        <span id="status" class="status" role="status" aria-live="polite" data-state="idle">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusText">Checking…</span>
+        </span>
+        <button id="btnSidePanel" class="icon-btn" title="Open in side panel"
+          aria-label="Open in side panel" hidden>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+            stroke-width="1.4" aria-hidden="true">
+            <rect x="1.8" y="2.5" width="12.4" height="11" rx="1.5" />
+            <path d="M10 2.5v11" />
+          </svg>
         </button>
-
-    </div>
-
-
-    <!-- SCREEN SCANNER -->
-
-    <div class="panel">
-
-        <div class="label">
-            SCREEN ANALYSIS
-        </div>
-
-        <div class="info">
-
-            Captures the current browser tab
-            temporarily and asks Gemini to
-            analyse the visible maths question.
-
-        </div>
-
-        <button id="scan">
-            [ ANALYZE CURRENT SCREEN ]
+        <button id="btnSettings" class="icon-btn" title="Settings" aria-label="Settings"
+          aria-expanded="false" aria-controls="settingsPanel">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+            stroke-width="1.4" aria-hidden="true">
+            <circle cx="8" cy="8" r="2.2" />
+            <path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1" />
+          </svg>
         </button>
+      </div>
+    </header>
 
-    </div>
+    <main class="content" id="content">
 
+      <div id="detectedBar" class="detected-bar" hidden></div>
 
-    <!-- LOADING -->
+      <section id="resultCard" class="card" hidden></section>
 
-    <div id="loading" class="loading hidden">
+      <div class="action-row">
+        <button id="btnAnalyze" class="btn btn-primary">Analyze question</button>
+      </div>
+      <p class="action-hint" id="actionHint">Reads the question on this page and solves it locally.</p>
 
-        <div>
-            <span class="blink">></span>
-            CAPTURING SCREEN...
+      <section class="history" id="historySection" aria-label="History">
+        <div class="history-head">
+          <h2 class="history-title">Recent</h2>
+          <div class="search-box">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+              stroke-width="1.4" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5" />
+              <path d="m10.5 10.5 3 3" />
+            </svg>
+            <input id="historySearch" type="search" placeholder="Search history"
+              aria-label="Search history">
+          </div>
+          <button id="btnClearHistory" class="btn btn-small btn-ghost" hidden>Clear all</button>
+        </div>
+        <ul id="historyList" class="history-list" role="list"></ul>
+        <p id="historyEmpty" class="history-empty" hidden>No saved questions yet.</p>
+      </section>
+
+    </main>
+
+    <details id="settingsPanel" class="settings">
+      <summary>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+          stroke-width="1.4" aria-hidden="true">
+          <path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1" />
+        </svg>
+        Settings
+      </summary>
+
+      <div class="settings-body">
+
+        <div class="setting-group">
+          <h3 class="setting-group-title">Answers</h3>
+
+          <div class="setting setting-toggle">
+            <label for="includeWorkingToggle">Include working</label>
+            <p class="setting-desc">Steps with each answer.</p>
+            <input type="checkbox" id="includeWorkingToggle" class="switch">
+          </div>
+
+          <div class="setting setting-toggle">
+            <label for="saveHistoryToggle">Save history</label>
+            <p class="setting-desc">Store the last 200 questions locally.</p>
+            <input type="checkbox" id="saveHistoryToggle" class="switch">
+          </div>
+
+          <div class="setting setting-toggle">
+            <label for="showIdentifierToggle">Show question identifier</label>
+            <p class="setting-desc">Show codes like 4A.</p>
+            <input type="checkbox" id="showIdentifierToggle" class="switch">
+          </div>
         </div>
 
-        <div>
-            <span class="blink">></span>
-            GEMINI PROCESSING...
+        <div class="setting-group">
+          <h3 class="setting-group-title">Detection</h3>
+
+          <div class="setting setting-toggle">
+            <label for="autoDetectToggle">Detect questions</label>
+            <p class="setting-desc">Watch enabled sites for new questions. Off stops everything.</p>
+            <input type="checkbox" id="autoDetectToggle" class="switch">
+          </div>
+
+          <div class="setting setting-toggle">
+            <label for="autoAnalyzeToggle">Auto-analyze new questions</label>
+            <p class="setting-desc">Solve detected questions automatically.</p>
+            <input type="checkbox" id="autoAnalyzeToggle" class="switch">
+          </div>
+
+          <div class="setting">
+            <label id="siteToggleLabel">This site</label>
+            <button id="btnSiteToggle" class="btn btn-small">Enable detection…</button>
+            <p class="setting-desc" id="siteStatus">Nothing is watched until you enable a site.</p>
+          </div>
         </div>
 
-        <div id="loadingModel">
-            MODEL: STARTING
-        </div>
+        <div class="setting-group" id="cloudGroup">
+          <h3 class="setting-group-title">Cloud fallback</h3>
+          <p class="setting-desc">Only used when Chrome's on-device model isn't available — like on this machine. Free key:
+            aistudio.google.com/app/api-keys.</p>
 
-    </div>
-
-
-    <!-- ERROR -->
-
-    <div
-        id="error"
-        class="error hidden"
-    ></div>
-
-
-    <!-- RESULT -->
-
-    <div
-        id="result"
-        class="hidden"
-    >
-
-        <div class="resultPanel">
-
-            <div class="label">
-                QUESTION
+          <div class="setting" id="keySetting">
+            <label for="apiKeyInput">Gemini API key</label>
+            <div class="key-row">
+              <input id="apiKeyInput" type="password" spellcheck="false" autocomplete="off"
+                placeholder="Paste your API key">
             </div>
-
-            <div id="question"></div>
-
-        </div>
-
-
-        <div class="resultPanel answerPanel">
-
-            <div class="label">
-                ANSWER
+            <div class="key-actions">
+              <button id="btnTest" class="btn btn-small" type="button">Test</button>
+              <span id="testStatus" class="test-status" role="status" aria-live="polite"></span>
             </div>
-
-            <div id="answer"></div>
-
-            <button id="copy">
-                [ COPY ANSWER ]
-            </button>
-
+          </div>
         </div>
 
+        <div class="setting-group">
+          <h3 class="setting-group-title">Appearance</h3>
 
-        <div class="resultPanel">
-
-            <div class="label">
-                WORKING
-            </div>
-
-            <div id="steps"></div>
-
+          <div class="setting">
+            <label for="themeSelect">Theme</label>
+            <select id="themeSelect">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
         </div>
 
+        <div class="setting-group">
+          <h3 class="setting-group-title">Diagnostics</h3>
 
-        <div class="resultPanel">
+          <p class="setting-desc" id="diagWorker">Checking worker…</p>
+          <p class="setting-desc" id="diagPopup">Checking popup…</p>
+          <p class="setting-desc diag-trace" id="diagTrace" hidden></p>
 
-            <div class="label">
-                HINT
-            </div>
-
-            <div id="hint"></div>
-
+          <div class="key-actions">
+            <button id="btnDiagRefresh" class="btn btn-small" type="button">Re-check</button>
+            <button id="btnDiagCopy" class="btn btn-small" type="button">Copy report</button>
+          </div>
         </div>
 
-    </div>
+      </div>
+    </details>
 
+    <footer class="foot">
+      <span>AI answers can be wrong — always check them.</span>
+      <span id="footVersion"></span>
+    </footer>
 
-    <div class="footer">
+  </div>
 
-        SPARX AI //
-        TEMPORARY SCREEN ANALYSIS
-
-    </div>
-
-
-    <script src="popup.js"></script>
-
+  <script type="module" src="src/popup/popup.js"></script>
 </body>
 
 </html>
